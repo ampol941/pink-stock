@@ -53,9 +53,10 @@ docker compose version
 ใช้ `git clone` เท่านั้น **อย่าดาวน์โหลดเป็นไฟล์ zip** (zip บน Windows อาจเปลี่ยนรูปแบบบรรทัดของสคริปต์ ทำให้คอนเทนเนอร์เปิดไม่ขึ้น)
 
 ```bash
-git clone <URL ของ repository> pink-stock
+git clone https://github.com/ampol941/pink-stock.git pink-stock
 cd pink-stock
 ```
+repository นี้เป็นแบบ **private** — ครั้งแรกที่ clone จะมีหน้าต่างให้ล็อกอิน GitHub (บน Windows เป็นหน้าต่างของ Git Credential Manager ให้เลือก *Sign in with your browser*) บัญชีที่ใช้ต้องเป็นเจ้าของ repo หรือได้รับเชิญเป็น collaborator แล้ว
 
 ---
 
