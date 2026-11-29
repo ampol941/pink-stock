@@ -121,7 +121,40 @@ docker compose ps
 
 ---
 
-## 5. นำข้อมูลเดิมเข้า (ถ้ามีระบบเดิมที่ไม่ได้ใช้ Docker)
+## 5. นำข้อมูลเดิมเข้า
+
+เลือกตามแหล่งข้อมูลที่มี:
+- **5.1** ย้ายจากเครื่องที่รันด้วย Docker อยู่แล้ว (มีไฟล์สำรอง `database-*.sqlite` และ `uploads-*.tar`) ← กรณีย้ายเครื่องตามปกติ
+- **5.2** ย้ายจากระบบเดิมที่ไม่ได้ใช้ Docker (รันด้วย `php artisan serve`)
+
+### 5.1 ย้ายจากเครื่องที่ใช้ Docker อยู่แล้ว (ย้ายเครื่อง)
+
+**บนเครื่องเดิม** (ในโฟลเดอร์โปรเจกต์):
+```bash
+mkdir -p backups
+docker compose exec -T app backup-db > backups/database-$(date +%Y%m%d-%H%M).sqlite
+docker compose exec -T app backup-uploads > backups/uploads-$(date +%Y%m%d-%H%M).tar
+ls backups
+```
+จะได้ 2 ไฟล์ เช่น `database-20261129-2020.sqlite` และ `uploads-20261129-2020.tar`
+คัดลอกโฟลเดอร์ `backups/` ไปเครื่องใหม่ผ่าน USB หรือที่เก็บไฟล์ส่วนตัว (ในไฟล์ฐานข้อมูลมีรหัสผ่านผู้ใช้แบบเข้ารหัสอยู่ — อย่าส่งผ่านช่องทางสาธารณะ)
+> ถ้าต้องการให้ผู้ใช้ไม่ต้องล็อกอินใหม่ ให้คัดลอกค่า `APP_KEY` จาก `.env` ของเครื่องเดิมไปด้วย (ไม่บังคับ)
+
+**บนเครื่องใหม่:**
+1. ทำข้อ 1–3 ให้เสร็จ (ติดตั้ง, `git clone`, สร้าง `.env` และ `APP_KEY` — หรือใส่ `APP_KEY` เดิม)
+2. ใน `.env` ตั้ง `SEED_DEMO_DATA=false`
+3. วางโฟลเดอร์ `backups/` ที่คัดลอกมาไว้ในโฟลเดอร์โปรเจกต์ (ระดับเดียวกับ `compose.yaml`)
+4. เปิดระบบแล้วนำเข้า (เปลี่ยนชื่อไฟล์ให้ตรงกับที่มี):
+   ```bash
+   docker compose up -d --build
+   docker compose exec -T app restore-db < backups/database-20261129-2020.sqlite
+   docker compose exec -T app restore-uploads < backups/uploads-20261129-2020.tar
+   docker compose restart app
+   ```
+5. เปิด http://localhost:8090 แล้วล็อกอินด้วยบัญชีเดิม ตรวจว่าจำนวนสินค้าและรูปครบ
+6. เมื่อเครื่องใหม่ใช้งานได้แล้ว ค่อยปิดเครื่องเดิมด้วย `docker compose down` (อย่าใส่ `-v` จนกว่าจะแน่ใจว่าไม่ต้องใช้ข้อมูลบนเครื่องเดิมอีก)
+
+### 5.2 ย้ายจากระบบเดิมที่ไม่ได้ใช้ Docker
 
 ข้อมูลของระบบเดิมมี 2 ส่วน:
 - ฐานข้อมูล: ไฟล์ `database/database.sqlite`
@@ -232,7 +265,7 @@ docker compose exec app sh             # เข้าไปในคอนเท
 | หน้าเว็บขึ้น **502 Bad Gateway** | `app` ยังเริ่มไม่เสร็จหรือหยุดไป — รอ 30 วินาที แล้วดู `docker compose ps` และ `docker compose logs app` |
 | หน้าเว็บขึ้น **500 Server Error** | ดูสาเหตุใน `docker compose logs app` หรือตั้ง `APP_DEBUG=true` ชั่วคราว แล้ว `docker compose up -d --force-recreate` (แก้เสร็จต้องตั้งกลับเป็น `false`) |
 | **419 Page Expired** ตอนกดบันทึก | เซสชันหมดอายุ — รีเฟรชหน้าแล้วทำใหม่ ถ้าเป็นตลอดให้ลบ cookie ของเว็บนี้ |
-| รูปสินค้าไม่แสดง (รูปแตก) | ยังไม่ได้นำเข้าโฟลเดอร์รูป — ทำขั้นตอน restore-uploads ในข้อ 5 |
+| รูปสินค้าไม่แสดง (รูปแตก) | ยังไม่ได้นำเข้าโฟลเดอร์รูป — ทำขั้นตอน restore-uploads ในข้อ 5.1 หรือ 5.2 |
 | อัปโหลดรูปไม่ได้ / log มี `Unable to create a directory` | สิทธิ์โฟลเดอร์ใน volume ผิด — แก้ด้วย `MSYS_NO_PATHCONV=1 docker compose exec -u root app chown -R www-data:www-data /var/www/html/storage/app/public /var/www/data` |
 | ใน Git Bash คำสั่งที่มี path ขึ้นต้นด้วย `/` ทำงานผิด (path กลายเป็น `C:/Program Files/Git/...`) | Git Bash แปลง path ให้อัตโนมัติ — ใส่ `MSYS_NO_PATHCONV=1` นำหน้าคำสั่ง (คำสั่งในคู่มือนี้ส่วนใหญ่ไม่มี path จึงไม่เจอปัญหานี้) |
 | `the input device is not a TTY` | ใช้ `-T` ในคำสั่ง `docker compose exec -T ...` ตามในคู่มือ หรือใช้ `winpty docker compose exec app sh` สำหรับเข้าไปพิมพ์คำสั่ง |
