@@ -1,0 +1,6 @@
+#!/bin/sh
+# Extract a tar archive from stdin into the uploads folder (existing files with the same name are replaced).
+#   docker compose exec -T app restore-uploads < backups/uploads.tar
+set -e
+tar -C /var/www/html/storage/app/public -xf -
+echo "[pink-stock] นำเข้าไฟล์อัปโหลดแล้ว" >&2

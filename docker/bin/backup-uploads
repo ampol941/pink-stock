@@ -1,0 +1,5 @@
+#!/bin/sh
+# Write all uploaded files (product images) as a tar archive to stdout.
+#   docker compose exec -T app backup-uploads > backups/uploads.tar
+set -e
+tar -C /var/www/html/storage/app/public -cf - .

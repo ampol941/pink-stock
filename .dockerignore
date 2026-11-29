@@ -1,0 +1,48 @@
+# VCS / editors
+.git
+.github
+.idea
+.vscode
+.fleet
+.zed
+*.md
+!README.md
+
+# Settings with secrets (never baked into images)
+.env
+.env.*
+auth.json
+
+# Installed / built inside the image
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+bootstrap/cache/*.php
+
+# Data, uploads, logs, exports, backups
+database/*.sqlite
+database/*.sqlite-*
+*.sqlite
+*.sql
+*.sql.gz
+*.tar
+backups
+storage/app/public/*
+storage/app/private/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+storage/pail
+
+# Not needed at runtime
+tests
+phpunit.xml
+.phpunit.result.cache
+.phpunit.cache
+*.docx
+compose.yaml
+Dockerfile
+.dockerignore

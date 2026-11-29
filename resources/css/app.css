@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.{ts,tsx}';
+
+@theme {
+    --font-sans: 'Noto Sans Thai', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+    @apply bg-pink-50/40 text-gray-700 antialiased;
+}
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+    @page {
+        margin: 12mm;
+    }
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Replace the SQLite database with a file read from stdin (then restart the app).
+#   docker compose exec -T app restore-db < backups/database.sqlite
+set -e
+db="${DB_DATABASE:-/var/www/data/database.sqlite}"
+tmp="$(dirname "$db")/.restore-$$.sqlite"
+cat > "$tmp"
+if [ "$(head -c 15 "$tmp")" != "SQLite format 3" ]; then
+    rm -f "$tmp"
+    echo "[pink-stock] ERROR: ไฟล์ที่ส่งมาไม่ใช่ฐานข้อมูล SQLite — ไม่ได้เปลี่ยนแปลงอะไร" >&2
+    exit 1
+fi
+cp -f "$db" "$db.before-restore" 2>/dev/null || true
+mv -f "$tmp" "$db"
+echo "[pink-stock] นำเข้าฐานข้อมูลแล้ว (ไฟล์เดิมเก็บไว้ที่ $db.before-restore) — สั่ง: docker compose restart app" >&2

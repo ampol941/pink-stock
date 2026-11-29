@@ -1,0 +1,48 @@
+# Pink Stock — Docker Compose
+# Settings come from .env (copy from .env.docker.example). Do not put real secrets here.
+name: pink-stock
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    image: pink-stock-app:local
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      # Fixed for the container layout (not secrets)
+      APP_ENV: production
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/data/database.sqlite
+      FILESYSTEM_DISK: public
+      LOG_CHANNEL: stderr
+    volumes:
+      - db-data:/var/www/data                       # SQLite database
+      - uploads:/var/www/html/storage/app/public    # uploaded product images
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/app-ready && php -r 'exit(@fsockopen(\"127.0.0.1\", 9000) ? 0 : 1);'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  web:
+    build:
+      context: .
+      target: web
+    image: pink-stock-web:local
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8090}:8080"
+    volumes:
+      - uploads:/var/www/html/storage/app/public:ro
+
+volumes:
+  db-data:
+  uploads:
