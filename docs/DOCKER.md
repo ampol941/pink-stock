@@ -250,6 +250,9 @@ docker compose up -d --force-recreate  # ใช้หลังแก้ไฟล
 docker compose exec app sh             # เข้าไปในคอนเทนเนอร์ (พิมพ์ exit เพื่อออก)
 ```
 
+### 6.10 เปิดให้คนนอกแลนเข้าทดสอบ
+ดูคู่มือแยก [ONLINE-TEST.md](ONLINE-TEST.md) (ใช้ Cloudflare Quick Tunnel ได้ลิงก์ชั่วคราว)
+
 ---
 
 ## 7. ปัญหาที่พบบ่อยและวิธีแก้
